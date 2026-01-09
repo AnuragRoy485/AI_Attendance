@@ -6,16 +6,18 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { users } from '@/lib/data';
+import type { User } from '@/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format } from 'date-fns';
+import { recognizeFace } from '@/ai/flows/recognize-face';
+
 
 type ScanStatus = 'idle' | 'scanning' | 'success' | 'fail';
 
 export default function FaceScanner() {
   const [imagePreview, setImagePreview] = React.useState<string | null>(null);
   const [status, setStatus] = React.useState<ScanStatus>('idle');
-  const [matchedUser, setMatchedUser] = React.useState<(typeof users)[0] | null>(null);
+  const [matchedUser, setMatchedUser] = React.useState<User | null>(null);
   const { toast } = useToast();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -32,7 +34,7 @@ export default function FaceScanner() {
     }
   };
 
-  const handleScan = () => {
+  const handleScan = async () => {
     if (!imagePreview) {
       toast({
         title: 'No Image Selected',
@@ -45,18 +47,14 @@ export default function FaceScanner() {
     setStatus('scanning');
     setMatchedUser(null);
 
-    // Simulate AI facial recognition
-    setTimeout(() => {
-      // In a real app, this would be an API call to a facial recognition service.
-      // Here, we'll randomly succeed or fail.
-      const isSuccess = Math.random() > 0.2; // 80% success rate
-      if (isSuccess) {
-        const randomUser = users[Math.floor(Math.random() * users.length)];
-        setMatchedUser(randomUser);
+    try {
+      const result = await recognizeFace({ photoDataUri: imagePreview });
+      if (result.match && result.user) {
+        setMatchedUser(result.user);
         setStatus('success');
         toast({
           title: 'Attendance Marked',
-          description: `${randomUser.name} checked in successfully.`,
+          description: `${result.user.name} checked in successfully.`,
         });
       } else {
         setStatus('fail');
@@ -66,7 +64,15 @@ export default function FaceScanner() {
           variant: 'destructive',
         });
       }
-    }, 2500);
+    } catch (error) {
+      console.error('Face recognition error:', error);
+      setStatus('fail');
+      toast({
+        title: 'An Error Occurred',
+        description: 'The face recognition service failed. Please try again later.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleUploadClick = () => {
