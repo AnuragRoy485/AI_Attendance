@@ -40,7 +40,7 @@ export async function recognizeFace(input: RecognizeFaceInput): Promise<Recogniz
   return recognizeFaceFlow(input);
 }
 
-const systemPrompt = `You are an expert at facial recognition. Your task is to identify if the person in the provided image matches any of the registered users.
+const systemPrompt = `You are an expert at facial recognition. Your task is to identify if the person in the provided image likely matches any of the registered users.
 
 The user-provided image is here:
 {{media url=photoDataUri}}
@@ -54,8 +54,10 @@ Here is the list of registered users with their reference photos:
 
 Analyze the face in the user-provided image and compare it against each user's reference photo.
 
-If you find a clear match, return the full user object for that user and set 'match' to true.
-If the image does not clearly match any of the registered users, or if the image does not contain a face, return null for the user and set 'match' to false. Be strict in your matching to avoid false positives.`;
+Your goal is to find the single best match from the user list. Even if the photos are not of the same person, identify the user from the list that is the most plausible visual match.
+
+If you can find a plausible match, return the full user object for that user and set 'match' to true.
+If the image does not contain a face or there is absolutely no resemblance to anyone, return null for the user and set 'match' to false.`;
 
 const recognizeFacePrompt = ai.definePrompt({
   name: 'recognizeFacePrompt',
