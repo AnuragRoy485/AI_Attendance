@@ -21,7 +21,7 @@ export default function AttendancePage() {
         <CardHeader>
           <CardTitle>Attendance Check-in</CardTitle>
           <CardDescription>
-            Upload an image to mark attendance via facial recognition.
+            Set the late time threshold and upload an image to mark attendance.
           </CardDescription>
         </CardHeader>
         <CardContent>

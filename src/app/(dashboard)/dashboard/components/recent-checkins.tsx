@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { AttendanceRecord } from '@/types';
 import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 type RecentCheckinsProps = {
   records: AttendanceRecord[];
@@ -42,7 +43,9 @@ export default function RecentCheckins({ records }: RecentCheckinsProps) {
           </TableHeader>
           <TableBody>
             {records.length > 0 ? (
-              records.map((record) => (
+              records
+                .sort((a, b) => b.checkInTime.getTime() - a.checkInTime.getTime())
+                .map((record) => (
                 <TableRow key={record.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
@@ -55,7 +58,6 @@ export default function RecentCheckins({ records }: RecentCheckinsProps) {
                   </TableCell>
                   <TableCell>
                     <Badge
-                      className="text-xs"
                       variant={record.status === 'Present' ? 'secondary' : 'destructive'}
                     >
                       {record.status}

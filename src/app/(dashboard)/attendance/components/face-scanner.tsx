@@ -6,11 +6,13 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import type { User } from '@/types';
+import type { User, AttendanceRecord } from '@/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format } from 'date-fns';
 import { recognizeFace } from '@/ai/flows/recognize-face';
-
+import { Card, CardContent } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 
 type ScanStatus = 'idle' | 'scanning' | 'success' | 'fail';
 
@@ -18,8 +20,28 @@ export default function FaceScanner() {
   const [imagePreview, setImagePreview] = React.useState<string | null>(null);
   const [status, setStatus] = React.useState<ScanStatus>('idle');
   const [matchedUser, setMatchedUser] = React.useState<User | null>(null);
+  const [lastCheckin, setLastCheckin] = React.useState<AttendanceRecord | null>(null);
   const { toast } = useToast();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const [lateTime, setLateTime] = React.useState('09:00');
+
+  React.useEffect(() => {
+    const savedTime = localStorage.getItem('lateTime');
+    if (savedTime) {
+      setLateTime(savedTime);
+    }
+  }, []);
+
+  const handleTimeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const newTime = event.target.value;
+    setLateTime(newTime);
+    localStorage.setItem('lateTime', newTime);
+    toast({
+      title: 'Settings Saved',
+      description: `Late check-in time set to ${newTime}.`,
+    });
+  };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -29,6 +51,7 @@ export default function FaceScanner() {
         setImagePreview(reader.result as string);
         setStatus('idle');
         setMatchedUser(null);
+        setLastCheckin(null);
       };
       reader.readAsDataURL(file);
     }
@@ -46,16 +69,36 @@ export default function FaceScanner() {
 
     setStatus('scanning');
     setMatchedUser(null);
+    setLastCheckin(null);
 
     try {
       const result = await recognizeFace({ photoDataUri: imagePreview });
       if (result.match && result.user) {
+        
+        const now = new Date();
+        const [hours, minutes] = lateTime.split(':').map(Number);
+        const lateThreshold = new Date();
+        lateThreshold.setHours(hours, minutes, 0, 0);
+
+        const checkInStatus = now > lateThreshold ? 'Late' : 'Present';
+
+        const newCheckin: AttendanceRecord = {
+          id: `att_${Date.now()}`,
+          userId: result.user.id,
+          name: result.user.name,
+          avatar: result.user.avatar,
+          checkInTime: now,
+          status: checkInStatus,
+        };
+
         setMatchedUser(result.user);
+        setLastCheckin(newCheckin);
         setStatus('success');
         toast({
           title: 'Attendance Marked',
-          description: `${result.user.name} checked in successfully.`,
+          description: `${result.user.name} checked in as ${checkInStatus}.`,
         });
+
       } else {
         setStatus('fail');
         toast({
@@ -83,6 +126,7 @@ export default function FaceScanner() {
     setImagePreview(null);
     setStatus('idle');
     setMatchedUser(null);
+    setLastCheckin(null);
     if(fileInputRef.current) {
         fileInputRef.current.value = "";
     }
@@ -90,6 +134,15 @@ export default function FaceScanner() {
 
   return (
     <div className="flex flex-col items-center gap-4">
+       <Card className="w-full max-w-sm">
+        <CardContent className="pt-6">
+          <div className="grid w-full items-center gap-1.5">
+            <Label htmlFor="late-time">Mark 'Late' after:</Label>
+            <Input type="time" id="late-time" value={lateTime} onChange={handleTimeChange} className="max-w-[150px]"/>
+          </div>
+        </CardContent>
+      </Card>
+
       <div
         className="relative flex h-64 w-64 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/50 bg-muted/20 hover:bg-muted/40 transition-colors"
         onClick={handleUploadClick}
@@ -144,7 +197,7 @@ export default function FaceScanner() {
         )}
       </div>
 
-      {status === 'success' && matchedUser && (
+      {status === 'success' && matchedUser && lastCheckin && (
         <div className="mt-4 w-full max-w-sm rounded-lg border bg-background p-4 text-center">
             <Check className="mx-auto h-12 w-12 text-green-500" />
             <h3 className="mt-2 text-lg font-semibold">Match Found!</h3>
@@ -156,7 +209,8 @@ export default function FaceScanner() {
                 <div>
                     <p className="font-bold">{matchedUser.name}</p>
                     <p className="text-sm text-muted-foreground">{matchedUser.email}</p>
-                    <p className="text-sm text-muted-foreground">Checked in at: {format(new Date(), "p")}</p>
+                    <p className={cn("text-sm font-semibold", lastCheckin.status === 'Late' ? 'text-destructive' : 'text-green-600')}>{lastCheckin.status}</p>
+                    <p className="text-sm text-muted-foreground">Checked in at: {format(lastCheckin.checkInTime, "p")}</p>
                 </div>
             </div>
         </div>

@@ -132,7 +132,6 @@ export default function AttendanceReport({ records }: AttendanceReportProps) {
                     </TableCell>
                     <TableCell>
                       <Badge
-                        className="text-xs"
                         variant={record.status === 'Present' ? 'secondary' : 'destructive'}
                       >
                         {record.status}
