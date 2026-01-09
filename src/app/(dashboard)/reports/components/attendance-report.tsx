@@ -29,19 +29,17 @@ import { Calendar as CalendarIcon, FileDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { DateRange } from 'react-day-picker';
-import type { AttendanceRecord } from '@/types';
+import { useUsers } from '../../users/user-context';
 
-type AttendanceReportProps = {
-  records: AttendanceRecord[];
-};
-
-export default function AttendanceReport({ records }: AttendanceReportProps) {
+export default function AttendanceReport() {
+  const { attendanceRecords } = useUsers();
+  
   const [date, setDate] = React.useState<DateRange | undefined>({
     from: new Date(new Date().setDate(new Date().getDate() - 7)),
     to: new Date(),
   });
 
-  const filteredRecords = records.filter((record) => {
+  const filteredRecords = attendanceRecords.filter((record) => {
     if (!date?.from || !date?.to) return true;
     const recordDate = new Date(record.checkInTime);
     // Set hours to 0 to compare dates only

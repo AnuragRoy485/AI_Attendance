@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -7,9 +9,10 @@ import {
 } from '@/components/ui/card';
 import AttendanceChart from './components/attendance-chart';
 import AttendanceReport from './components/attendance-report';
-import { attendanceRecords } from '@/lib/data';
+import { useUsers } from '../users/user-context';
 
 export default function ReportsPage() {
+  const { attendanceRecords } = useUsers();
   return (
     <div className="flex flex-col gap-4">
       <Card>
@@ -23,7 +26,7 @@ export default function ReportsPage() {
           <AttendanceChart records={attendanceRecords} />
         </CardContent>
       </Card>
-      <AttendanceReport records={attendanceRecords} />
+      <AttendanceReport />
     </div>
   );
 }

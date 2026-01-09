@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -15,15 +17,17 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { AttendanceRecord } from '@/types';
 import { format } from 'date-fns';
-import { cn } from '@/lib/utils';
+import { useUsers } from '../../users/user-context';
 
-type RecentCheckinsProps = {
-  records: AttendanceRecord[];
-};
+export default function RecentCheckins() {
+  const { attendanceRecords } = useUsers();
+  
+  const today = new Date();
+  const todaysCheckins = attendanceRecords.filter(
+    (r) => r.checkInTime.toDateString() === today.toDateString()
+  );
 
-export default function RecentCheckins({ records }: RecentCheckinsProps) {
   return (
     <Card>
       <CardHeader>
@@ -42,8 +46,8 @@ export default function RecentCheckins({ records }: RecentCheckinsProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {records.length > 0 ? (
-              records
+            {todaysCheckins.length > 0 ? (
+              todaysCheckins
                 .sort((a, b) => b.checkInTime.getTime() - a.checkInTime.getTime())
                 .map((record) => (
                 <TableRow key={record.id}>

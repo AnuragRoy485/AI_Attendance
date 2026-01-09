@@ -1,8 +1,10 @@
+'use client';
+
 import Link from 'next/link';
 import { ArrowUpRight, CheckCircle, Users, XCircle } from 'lucide-react';
+import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
-import { users, attendanceRecords } from '@/lib/data';
 import StatCard from './components/stat-card';
 import RecentCheckins from './components/recent-checkins';
 import {
@@ -12,8 +14,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { useUsers } from '../users/user-context';
 
 export default function DashboardPage() {
+  const { users, attendanceRecords } = useUsers();
+  
   const today = new Date();
   const todaysCheckins = attendanceRecords.filter(
     (r) => r.checkInTime.toDateString() === today.toDateString()
@@ -35,17 +40,17 @@ export default function DashboardPage() {
           title="Present Today"
           value={presentToday.toString()}
           icon={<CheckCircle className="h-4 w-4 text-muted-foreground" />}
-          description={`${Math.round(
+          description={`${totalUsers > 0 ? Math.round(
             (presentToday / totalUsers) * 100
-          )}% of users checked in`}
+          ) : 0}% of users checked in`}
         />
         <StatCard
           title="Absent Today"
           value={absentToday.toString()}
           icon={<XCircle className="h-4 w-4 text-muted-foreground" />}
-          description={`${Math.round(
+          description={`${totalUsers > 0 ? Math.round(
             (absentToday / totalUsers) * 100
-          )}% of users are absent`}
+          ) : 0}% of users are absent`}
         />
         <Card className="flex flex-col justify-between">
           <CardHeader>
@@ -65,7 +70,7 @@ export default function DashboardPage() {
         </Card>
       </div>
       <div>
-        <RecentCheckins records={todaysCheckins} />
+        <RecentCheckins />
       </div>
     </div>
   );

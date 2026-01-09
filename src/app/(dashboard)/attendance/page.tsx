@@ -1,6 +1,3 @@
-import { attendanceRecords } from '@/lib/data';
-import RecentCheckins from '../dashboard/components/recent-checkins';
-import FaceScanner from './components/face-scanner';
 import {
   Card,
   CardContent,
@@ -8,12 +5,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import RecentCheckins from '../dashboard/components/recent-checkins';
+import FaceScanner from './components/face-scanner';
 
 export default function AttendancePage() {
-  const today = new Date();
-  const todaysCheckins = attendanceRecords.filter(
-    (r) => r.checkInTime.toDateString() === today.toDateString()
-  );
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
@@ -29,7 +24,7 @@ export default function AttendancePage() {
         </CardContent>
       </Card>
       <div className="lg:col-span-3">
-        <RecentCheckins records={todaysCheckins} />
+        <RecentCheckins />
       </div>
     </div>
   );

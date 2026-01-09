@@ -10,7 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { users } from '@/lib/data';
+import type { User } from '@/types';
 
 const RecognizeFaceInputSchema = z.object({
   photoDataUri: z
@@ -18,6 +18,13 @@ const RecognizeFaceInputSchema = z.object({
     .describe(
       "A photo of a person's face, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
+  users: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    email: z.string(),
+    avatar: z.string(),
+    registeredAt: z.string(),
+  })).describe('The list of registered users to match against.')
 });
 export type RecognizeFaceInput = z.infer<typeof RecognizeFaceInputSchema>;
 
@@ -62,10 +69,7 @@ If the image does not contain a face or there is absolutely no resemblance to an
 const recognizeFacePrompt = ai.definePrompt({
   name: 'recognizeFacePrompt',
   input: {
-    schema: z.object({
-      photoDataUri: RecognizeFaceInputSchema.shape.photoDataUri,
-      users: z.array(UserSchema)
-    })
+    schema: RecognizeFaceInputSchema
   },
   output: {schema: RecognizeFaceOutputSchema},
   prompt: systemPrompt,
@@ -78,12 +82,7 @@ const recognizeFaceFlow = ai.defineFlow(
     outputSchema: RecognizeFaceOutputSchema,
   },
   async (input) => {
-    // In a real application, you would fetch users from a database.
-    // We pass the static user data to the prompt.
-    const {output} = await recognizeFacePrompt({
-      photoDataUri: input.photoDataUri,
-      users: users,
-    });
+    const {output} = await recognizeFacePrompt(input);
     return output!;
   }
 );

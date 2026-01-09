@@ -1,4 +1,3 @@
-import { users } from '@/lib/data';
 import UserTable from './components/user-table';
 import {
   Card,
@@ -18,7 +17,7 @@ export default function UsersPage() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <UserTable users={users} />
+        <UserTable />
       </CardContent>
     </Card>
   );

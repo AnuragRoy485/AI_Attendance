@@ -3,7 +3,6 @@
 import * as React from 'react';
 import { MoreHorizontal, PlusCircle, Trash2 } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -21,21 +20,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import type { User } from '@/types';
 import AddUserDialog from './add-user-dialog';
+import { useUsers } from '../user-context';
 
-type UserTableProps = {
-  users: User[];
-};
-
-export default function UserTable({ users: initialUsers }: UserTableProps) {
-  const [users, setUsers] = React.useState<User[]>(initialUsers);
+export default function UserTable() {
+  const { users, deleteUser } = useUsers();
   const [isAddUserOpen, setIsAddUserOpen] = React.useState(false);
-
-  // In a real app, this would be a server action or API call
-  const handleDeleteUser = (userId: string) => {
-    setUsers((prevUsers) => prevUsers.filter((user) => user.id !== userId));
-  };
   
   return (
     <div className="w-full">
@@ -89,7 +79,7 @@ export default function UserTable({ users: initialUsers }: UserTableProps) {
                         <DropdownMenuItem>Edit</DropdownMenuItem>
                         <DropdownMenuItem
                           className="text-destructive"
-                          onClick={() => handleDeleteUser(user.id)}
+                          onClick={() => deleteUser(user.id)}
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
                           Delete

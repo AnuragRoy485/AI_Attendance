@@ -13,6 +13,7 @@ import { recognizeFace } from '@/ai/flows/recognize-face';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { useUsers } from '@/app/(dashboard)/users/user-context';
 
 type ScanStatus = 'idle' | 'scanning' | 'success' | 'fail';
 
@@ -23,6 +24,7 @@ export default function FaceScanner() {
   const [lastCheckin, setLastCheckin] = React.useState<AttendanceRecord | null>(null);
   const { toast } = useToast();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const { users, addAttendanceRecord } = useUsers();
 
   const [lateTime, setLateTime] = React.useState('09:00');
 
@@ -72,7 +74,7 @@ export default function FaceScanner() {
     setLastCheckin(null);
 
     try {
-      const result = await recognizeFace({ photoDataUri: imagePreview });
+      const result = await recognizeFace({ photoDataUri: imagePreview, users: users });
       if (result.match && result.user) {
         
         const now = new Date();
@@ -91,6 +93,7 @@ export default function FaceScanner() {
           status: checkInStatus,
         };
 
+        addAttendanceRecord(newCheckin);
         setMatchedUser(result.user);
         setLastCheckin(newCheckin);
         setStatus('success');
